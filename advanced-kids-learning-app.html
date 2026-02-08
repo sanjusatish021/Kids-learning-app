@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <title>Kids Learning App</title>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+
+    <style>
+        body {
+            font-family: Comic Sans MS, sans-serif;
+            background: linear-gradient(to right, #ffecd2, #fcb69f);
+            text-align: center;
+        }
+
+        h1 {
+            color: #ff4081;
+        }
+
+        button {
+            padding: 15px 25px;
+            margin: 10px;
+            font-size: 18px;
+            border-radius: 15px;
+            border: none;
+            background-color: #4caf50;
+            color: white;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background-color: #388e3c;
+        }
+
+        #card {
+            background: white;
+            width: 300px;
+            margin: auto;
+            padding: 20px;
+            border-radius: 20px;
+            box-shadow: 0px 0px 10px gray;
+        }
+
+        img {
+            width: 150px;
+            margin: 10px;
+        }
+
+        .option {
+            display: block;
+            background: #03a9f4;
+            margin: 8px;
+            padding: 10px;
+            border-radius: 10px;
+            color: white;
+            cursor: pointer;
+        }
+
+        .option:hover {
+            background: #0288d1;
+        }
+
+        #score {
+            font-size: 20px;
+            color: #3f51b5;
+        }
+    </style>
+</head>
+
+<body>
+
+    <h1>🎈 Kids Learning App 🎈</h1>
+
+    <button id="learnAlpha">Learn Alphabet</button>
+    <button id="learnNumber">Learn Numbers</button>
+    <button id="quizBtn">Start Quiz</button>
+
+    <div id="card">
+        <h2 id="title">Welcome!</h2>
+        <img id="image" src="" style="display:none;">
+        <p id="content"></p>
+
+        <div id="options"></div>
+        <p id="score">Score: 0</p>
+    </div>
+
+    <!-- Sounds -->
+    <audio id="correctSound" src="asset/audio/correct-answer.mp3"></audio>
+    <audio id="wrongSound" src="asset/audio/wrong-answer.mp3"></audio>
+
+    <script>
+        $(document).ready(function () {
+
+            let score = 0;
+            let alphaIndex = 0;
+            let numIndex = 0;
+
+            let alphabets = [
+                { letter: "A", word: "Apple", img: "D://jquery//assessment-040226//kids-learning-app//asset//image//apple.jpg" },
+                { letter: "B", word: "Ball", img: "D://jquery//assessment-040226//kids-learning-app//asset//image//ball.jpeg" },
+                { letter: "C", word: "Cat", img: "D://jquery//assessment-040226//kids-learning-app//asset//image//cat.jpg" }
+            ];
+
+            let numbers = [
+                { num: 1, word: "One" },
+                { num: 2, word: "Two" },
+                { num: 3, word: "Three" }
+            ];
+
+            let quiz = [
+                {
+                    question: "Which is Apple?",
+                    img: "D://jquery//assessment-040226//kids-learning-app//asset//image//apple.jpg",
+                    options: ["Apple", "Ball", "Cat"],
+                    answer: "Apple"
+                },
+                {
+                    question: "Which number is 2?",
+                    img: "",
+                    options: ["1", "2", "3"],
+                    answer: "2"
+                },
+                {
+                    question: "Which animal says Meow?",
+                    img: "D://jquery//assessment-040226//kids-learning-app//asset//image//cat.jpg",
+                    options: ["Dog", "Cat", "Cow"],
+                    answer: "Cat"
+                }
+            ];
+
+            let quizIndex = 0;
+
+            // Alphabet Learning
+            $("#learnAlpha").click(function () {
+                let item = alphabets[alphaIndex];
+                $("#title").text("Alphabet Learning");
+                $("#content").text(item.letter + " for " + item.word);
+                $("#image").attr("src", item.img).show();
+                $("#options").empty();
+
+                alphaIndex = (alphaIndex + 1) % alphabets.length;
+            });
+
+            // Number Learning
+            $("#learnNumber").click(function () {
+                let item = numbers[numIndex];
+                $("#title").text("Number Learning");
+                $("#content").text(item.num + " - " + item.word);
+                $("#image").hide();
+                $("#options").empty();
+
+                numIndex = (numIndex + 1) % numbers.length;
+            });
+
+            // Quiz Mode
+            $("#quizBtn").click(function () {
+                loadQuiz();
+            });
+
+            function loadQuiz() {
+                if (quizIndex >= quiz.length) {
+                    $("#title").text("Quiz Finished 🎉");
+                    $("#content").text("Your Final Score: " + score);
+                    $("#options").empty();
+                    return;
+                }
+
+                let q = quiz[quizIndex];
+                $("#title").text("Quiz Time");
+                $("#content").text(q.question);
+
+                if (q.img !== "") {
+                    $("#image").attr("src", q.img).show();
+                } else {
+                    $("#image").hide();
+                }
+
+                $("#options").empty();
+
+                q.options.forEach(function (opt) {
+                    $("#options").append("<div class='option'>" + opt + "</div>");
+                });
+
+                $(".option").click(function () {
+                    let selected = $(this).text();
+                    if (selected === q.answer) {
+                        $("#correctSound")[0].play();
+                        score++;
+                        alert("Correct! 🎉");
+                    } else {
+                        $("#wrongSound")[0].play();
+                        alert("Wrong 😢");
+                    }
+
+                    $("#score").text("Score: " + score);
+                    quizIndex++;
+                    loadQuiz();
+                });
+            }
+
+        });
+    </script>
+
+</body>
+
+</html>
